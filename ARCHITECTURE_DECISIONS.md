@@ -412,6 +412,128 @@ Figma_Design/
 
 ---
 
+## Design V2 Updates (2026-03-06)
+
+### ADR-012: Questionnaire UX - Swipeable Card Carousel
+
+**Date**: 2026-03-06  
+**Status**: Accepted  
+**Branch**: `design-v2`
+
+**Context**: Figma designs introduced a new carousel-based questionnaire UX.
+
+**Decision**: Replace scrollable accordion list with single-card swipeable carousel.
+
+**Rationale**:
+- Mobile-first UX improvement
+- Better focus on one workstream at a time
+- Touch-friendly swipe gestures via Framer Motion
+- Progress indicator dots provide clear navigation state
+
+**Implementation**:
+- `AnimatePresence` with `motion.div` for smooth transitions
+- `drag="x"` with swipe power detection
+- Step indicator dots (clickable)
+- Back/Next navigation buttons
+
+---
+
+### ADR-013: Chart Title Global State
+
+**Date**: 2026-03-06  
+**Status**: Accepted  
+**Branch**: `design-v2`
+
+**Context**: Chart title needs to be accessible from multiple components.
+
+**Decision**: Move `chartTitle` to global AppContext.
+
+**Rationale**:
+- Title displayed in sidebar chart and exportable SVG
+- Needs persistence across route navigation
+- Inline editable from both AssessView and ChartView
+
+**State Addition**:
+```typescript
+chartTitle: string;            // Default: "My PM Daisy"
+setChartTitle: (title: string) => void;
+```
+
+---
+
+### ADR-014: DaisyChart Size Increase
+
+**Date**: 2026-03-06  
+**Status**: Accepted  
+**Branch**: `design-v2`
+
+**Context**: Figma designs show larger chart for better label readability.
+
+**Decision**: Increase SVG viewBox from 600×600 to 800×800.
+
+**Rationale**:
+- Better label spacing and readability
+- Higher quality exports
+- Title embedded in SVG for export fidelity
+
+---
+
+### ADR-015: Simplified Chart Download
+
+**Date**: 2026-03-06  
+**Status**: Accepted  
+**Branch**: `design-v2`
+
+**Context**: Figma designs show single "Save Chart" button instead of format options.
+
+**Decision**: Remove format dropdown; single PNG export at 3× resolution.
+
+**Rationale**:
+- Simpler UI reduces cognitive load
+- PNG with white background is preferred format
+- High-resolution export suitable for sharing
+
+---
+
+## Updated Test Coverage (Design V2)
+
+| Component | Unit Tests | Integration Tests | Total |
+|-----------|-----------|-------------------|-------|
+| data.ts | 18 | - | 18 |
+| context.tsx | 16 | - | 16 |
+| Questionnaire | 16 | - | 16 |
+| DaisyChart | 10 | - | 10 |
+| ChartView | 10 | - | 10 |
+| SettingsView | 10 | - | 10 |
+| AssessView | 6 | - | 6 |
+| Layout | 8 | - | 8 |
+| Integration | - | 9 | 9 |
+| **Total** | **94** | **9** | **103** |
+
+---
+
+## Updated Decision Timeline
+
+| Date | Decision | ADR |
+|------|----------|-----|
+| 2026-03-05 | Chose React 18 + TypeScript | ADR-001 |
+| 2026-03-05 | Chose Vite as build tool | ADR-002 |
+| 2026-03-05 | Chose Tailwind CSS 4 | ADR-003 |
+| 2026-03-05 | Chose Radix UI + shadcn/ui | ADR-004 |
+| 2026-03-05 | Chose React Router 7 | ADR-005 |
+| 2026-03-05 | Chose React Context for state | ADR-006 |
+| 2026-03-05 | Chose Framer Motion for animations | ADR-007 |
+| 2026-03-05 | Chose Vitest + RTL for testing | ADR-008 |
+| 2026-03-05 | Implemented custom SVG chart | ADR-009 |
+| 2026-03-05 | Defined component structure | ADR-010 |
+| 2026-03-05 | Defined responsive strategy | ADR-011 |
+| 2026-03-06 | Swipeable card carousel | ADR-012 |
+| 2026-03-06 | Chart title global state | ADR-013 |
+| 2026-03-06 | DaisyChart size increase | ADR-014 |
+| 2026-03-06 | Simplified chart download | ADR-015 |
+
+---
+
 ## Future Considerations
 
 1. **Data Persistence**: Consider localStorage or backend API for saving assessments
@@ -424,4 +546,4 @@ Figma_Design/
 
 ---
 
-*Last Updated: 2026-03-05*
+*Last Updated: 2026-03-06*

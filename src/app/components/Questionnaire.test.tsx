@@ -5,60 +5,60 @@ import { Questionnaire } from './Questionnaire';
 import { workstreams, answers } from '../data';
 
 describe('Questionnaire Component', () => {
-  it('renders all workstreams', () => {
+  it('renders the first workstream initially', () => {
     render(<Questionnaire />);
 
-    workstreams.forEach((ws) => {
-      expect(screen.getByText(ws.title)).toBeInTheDocument();
-    });
+    // First workstream should be visible
+    expect(screen.getByText(workstreams[0].title)).toBeInTheDocument();
+    expect(screen.getByText(workstreams[0].description)).toBeInTheDocument();
   });
 
-  it('renders all answer options for each workstream', () => {
+  it('renders dimension indicator', () => {
     render(<Questionnaire />);
 
-    // Each answer text should appear 10 times (once for each workstream)
+    expect(screen.getByText(`Dimension 1 of ${workstreams.length}`)).toBeInTheDocument();
+  });
+
+  it('renders all answer options for current workstream', () => {
+    render(<Questionnaire />);
+
+    // Each answer text should appear once (for the current workstream)
     answers.forEach((ans) => {
       const answerElements = screen.getAllByText(ans.text);
-      expect(answerElements).toHaveLength(10);
+      expect(answerElements).toHaveLength(1);
     });
   });
 
-  it('displays workstream descriptions', () => {
+  it('renders step indicator dots for all workstreams', () => {
     render(<Questionnaire />);
 
-    workstreams.forEach((ws) => {
-      expect(screen.getByText(ws.description)).toBeInTheDocument();
-    });
+    // Check that step indicator buttons exist for navigation
+    const stepButtons = screen.getAllByRole('button', { name: /go to dimension/i });
+    expect(stepButtons).toHaveLength(workstreams.length);
   });
 
-  it('displays numbered badges for each workstream', () => {
+  it('renders numbered badge for current workstream', () => {
     render(<Questionnaire />);
 
-    // Check that numbers 1-10 appear as badges
-    for (let i = 1; i <= 10; i++) {
-      const badges = screen.getAllByText(String(i));
-      expect(badges.length).toBeGreaterThan(0);
-    }
+    // Should show "1" for the first workstream
+    expect(screen.getByText('1')).toBeInTheDocument();
   });
 
   it('allows selecting an answer option', () => {
     render(<Questionnaire />);
 
-    // Find and click the first "I do it myself" option
-    const firstDoItMyselfOptions = screen.getAllByText('I do it myself');
-    fireEvent.click(firstDoItMyselfOptions[0]);
+    const doItMyselfOption = screen.getByText('I do it myself');
+    fireEvent.click(doItMyselfOption);
 
-    // The button should now show as selected (we can check for the Check icon presence)
-    // This is a smoke test - the actual visual change is CSS-based
-    expect(firstDoItMyselfOptions[0]).toBeInTheDocument();
+    // The button should now show as selected
+    expect(doItMyselfOption).toBeInTheDocument();
   });
 
   it('allows selecting multiple options for same workstream', () => {
     render(<Questionnaire />);
 
-    // Get all "I do it myself" and "I have a team" buttons for the first workstream
-    const doItMyself = screen.getAllByText('I do it myself')[0];
-    const haveTeam = screen.getAllByText('I have a team or team member(s) dedicated to the product')[0];
+    const doItMyself = screen.getByText('I do it myself');
+    const haveTeam = screen.getByText('I have a team or team member(s) dedicated to the product');
 
     fireEvent.click(doItMyself);
     fireEvent.click(haveTeam);
@@ -71,29 +71,98 @@ describe('Questionnaire Component', () => {
   it('allows deselecting an answer by clicking again', () => {
     render(<Questionnaire />);
 
-    const firstDoItMyselfOption = screen.getAllByText('I do it myself')[0];
+    const doItMyselfOption = screen.getByText('I do it myself');
     
     // Click to select
-    fireEvent.click(firstDoItMyselfOption);
+    fireEvent.click(doItMyselfOption);
     // Click again to deselect
-    fireEvent.click(firstDoItMyselfOption);
+    fireEvent.click(doItMyselfOption);
 
     // Component should still be interactive
-    expect(firstDoItMyselfOption).toBeInTheDocument();
+    expect(doItMyselfOption).toBeInTheDocument();
   });
 
   it('renders the "I don\'t oversee this area" option', () => {
     render(<Questionnaire />);
 
-    const noOversightOptions = screen.getAllByText("I don't oversee this area");
-    expect(noOversightOptions).toHaveLength(10);
+    const noOversightOption = screen.getByText("I don't oversee this area");
+    expect(noOversightOption).toBeInTheDocument();
+  });
+
+  it('navigates to next workstream when Next button is clicked', () => {
+    render(<Questionnaire />);
+
+    // Click Next button
+    const nextButton = screen.getByRole('button', { name: /next/i });
+    fireEvent.click(nextButton);
+
+    // Second workstream should now be visible
+    expect(screen.getByText(workstreams[1].title)).toBeInTheDocument();
+    expect(screen.getByText(`Dimension 2 of ${workstreams.length}`)).toBeInTheDocument();
+  });
+
+  it('navigates to previous workstream when Back button is clicked', () => {
+    render(<Questionnaire />);
+
+    // Navigate to second workstream first
+    const nextButton = screen.getByRole('button', { name: /next/i });
+    fireEvent.click(nextButton);
+
+    // Then click Back - use getAllByRole because AnimatePresence may render multiple
+    const backButtons = screen.getAllByRole('button', { name: /back/i });
+    // Click the enabled one (not disabled)
+    const enabledBackButton = backButtons.find(btn => !btn.hasAttribute('disabled'));
+    if (enabledBackButton) {
+      fireEvent.click(enabledBackButton);
+    }
+
+    // First workstream should be visible again
+    expect(screen.getByText(workstreams[0].title)).toBeInTheDocument();
+  });
+
+  it('navigates directly when step indicator is clicked', () => {
+    render(<Questionnaire />);
+
+    // Click on the 5th indicator
+    const indicators = screen.getAllByRole('button', { name: /go to dimension/i });
+    fireEvent.click(indicators[4]); // 0-indexed, so 4 = dimension 5
+
+    // Fifth workstream should be visible
+    expect(screen.getByText(workstreams[4].title)).toBeInTheDocument();
+  });
+
+  it('disables Back button on first workstream', () => {
+    render(<Questionnaire />);
+
+    const backButton = screen.getByRole('button', { name: /back/i });
+    expect(backButton).toBeDisabled();
+  });
+
+  it('hides Next button on last workstream', () => {
+    render(<Questionnaire />);
+
+    // Navigate to last workstream
+    const indicators = screen.getAllByRole('button', { name: /go to dimension/i });
+    fireEvent.click(indicators[workstreams.length - 1]);
+
+    // Next button should be disabled and invisible (has opacity-0 invisible class)
+    const nextButtons = screen.getAllByRole('button', { name: /next/i });
+    // One of them should be disabled
+    const disabledButton = nextButtons.find(btn => btn.hasAttribute('disabled'));
+    expect(disabledButton).toBeDefined();
   });
 
   it('has accessible button elements', () => {
     render(<Questionnaire />);
 
-    // All answer options should be buttons
+    // 4 answer options + Back + Next + 10 step indicators = at least 16 buttons
     const buttons = screen.getAllByRole('button');
-    expect(buttons.length).toBeGreaterThanOrEqual(40); // 4 options × 10 workstreams = 40 buttons minimum
+    expect(buttons.length).toBeGreaterThanOrEqual(16);
+  });
+
+  it('shows swipe hint on mobile', () => {
+    render(<Questionnaire />);
+
+    expect(screen.getByText('Swipe left or right to navigate')).toBeInTheDocument();
   });
 });

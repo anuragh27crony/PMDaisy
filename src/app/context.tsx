@@ -11,6 +11,8 @@ type AppContextType = {
   applyBalancedPreset: () => void;
   handleClear: () => void;
   progress: number;
+  chartTitle: string;
+  setChartTitle: (title: string) => void;
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -18,6 +20,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [answers, setAnswers] = useState<Record<number, number[]>>({});
   const [activeColorIndex, setActiveColorIndex] = useState(0);
+  const [chartTitle, setChartTitle] = useState("My PM Daisy");
 
   const activeColors = colorPalettes[activeColorIndex].colors;
 
@@ -57,7 +60,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       applyPreset,
       applyBalancedPreset,
       handleClear,
-      progress
+      progress,
+      chartTitle,
+      setChartTitle
     }}>
       {children}
     </AppContext.Provider>

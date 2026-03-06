@@ -187,4 +187,32 @@ describe('AppContext', () => {
       expect(result.current.progress).toBe(0);
     });
   });
+
+  describe('chartTitle', () => {
+    it('provides default chart title', () => {
+      const { result } = renderHook(() => useAppContext(), { wrapper });
+
+      expect(result.current.chartTitle).toBe("My PM Daisy");
+    });
+
+    it('allows setting chart title', () => {
+      const { result } = renderHook(() => useAppContext(), { wrapper });
+
+      act(() => {
+        result.current.setChartTitle("Custom Title");
+      });
+
+      expect(result.current.chartTitle).toBe("Custom Title");
+    });
+
+    it('allows empty chart title', () => {
+      const { result } = renderHook(() => useAppContext(), { wrapper });
+
+      act(() => {
+        result.current.setChartTitle("");
+      });
+
+      expect(result.current.chartTitle).toBe("");
+    });
+  });
 });

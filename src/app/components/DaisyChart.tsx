@@ -10,12 +10,13 @@ interface DaisyChartProps {
     1: string; // Outer
   };
   id?: string; // Add id prop for easier selecting
+  title?: string;
 }
 
-const DaisyChart: React.FC<DaisyChartProps> = ({ data, colors, id }) => {
-  const size = 600; // Increased to fit labels
+const DaisyChart: React.FC<DaisyChartProps> = ({ data, colors, id, title }) => {
+  const size = 800;
   const center = size / 2;
-  const radius = size / 2 - 110; // Leave more room for labels
+  const radius = 240; // Leave plenty of room for labels
   const innerRadius = 30; // The hub
   
   // 3 Bands
@@ -64,7 +65,7 @@ const DaisyChart: React.FC<DaisyChartProps> = ({ data, colors, id }) => {
 
   const getLabelPos = (index: number) => {
     const angle = index * anglePerSegment - 90 + anglePerSegment / 2;
-    const r = radius + 35; // Increased padding for labels
+    const r = radius + 25;
     const x = center + r * Math.cos((angle * Math.PI) / 180);
     const y = center + r * Math.sin((angle * Math.PI) / 180);
     
@@ -154,6 +155,20 @@ const DaisyChart: React.FC<DaisyChartProps> = ({ data, colors, id }) => {
         
         {/* Center Hub */}
         <circle cx={center} cy={center} r={innerRadius - 5} fill={colors[3]} opacity={0.2} />
+
+        {/* Chart Title */}
+        {title && (
+          <text
+            x={center}
+            y={40}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            className="text-[28px] font-bold fill-gray-900 tracking-tight"
+            style={{ fontFamily: 'Inter, sans-serif' }}
+          >
+            {title}
+          </text>
+        )}
       </svg>
     </div>
   );

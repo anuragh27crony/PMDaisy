@@ -3,6 +3,7 @@ import { screen, fireEvent } from '@testing-library/react';
 import { render } from '../test/test-utils';
 import { Questionnaire } from './components/Questionnaire';
 import { SettingsView } from './views/SettingsView';
+import { workstreams } from './data';
 
 describe('Integration Tests', () => {
   describe('Questionnaire and Context Integration', () => {
@@ -10,35 +11,35 @@ describe('Integration Tests', () => {
       render(<Questionnaire />);
 
       // Select "I do it myself" for Customer Research (first workstream)
-      const doItMyselfButtons = screen.getAllByText('I do it myself');
-      fireEvent.click(doItMyselfButtons[0]);
+      const doItMyselfButton = screen.getByText('I do it myself');
+      fireEvent.click(doItMyselfButton);
 
       // The button should remain clickable
-      expect(doItMyselfButtons[0]).toBeInTheDocument();
+      expect(doItMyselfButton).toBeInTheDocument();
     });
 
     it('allows multiple selections for a single workstream', () => {
       render(<Questionnaire />);
 
       // Select multiple options for first workstream
-      const doItMyselfButtons = screen.getAllByText('I do it myself');
-      const teamButtons = screen.getAllByText('I have a team or team member(s) dedicated to the product');
+      const doItMyself = screen.getByText('I do it myself');
+      const team = screen.getByText('I have a team or team member(s) dedicated to the product');
 
-      fireEvent.click(doItMyselfButtons[0]);
-      fireEvent.click(teamButtons[0]);
+      fireEvent.click(doItMyself);
+      fireEvent.click(team);
 
       // Both buttons should still be present and functional
-      expect(doItMyselfButtons[0]).toBeInTheDocument();
-      expect(teamButtons[0]).toBeInTheDocument();
+      expect(doItMyself).toBeInTheDocument();
+      expect(team).toBeInTheDocument();
     });
 
     it('can select "No Oversight" option', () => {
       render(<Questionnaire />);
 
-      const noOversightButtons = screen.getAllByText("I don't oversee this area");
-      fireEvent.click(noOversightButtons[0]);
+      const noOversight = screen.getByText("I don't oversee this area");
+      fireEvent.click(noOversight);
 
-      expect(noOversightButtons[0]).toBeInTheDocument();
+      expect(noOversight).toBeInTheDocument();
     });
   });
 
@@ -82,34 +83,43 @@ describe('Integration Tests', () => {
   });
 
   describe('Complete User Flow', () => {
-    it('user can complete a full assessment', () => {
+    it('user can complete a full assessment by navigating through carousel', () => {
       render(<Questionnaire />);
 
-      // For each workstream, select "I do it myself"
-      const doItMyselfButtons = screen.getAllByText('I do it myself');
-      
-      // Click on each button (10 workstreams)
-      doItMyselfButtons.forEach((button) => {
-        fireEvent.click(button);
-      });
+      // For each workstream, select "I do it myself" and navigate
+      for (let i = 0; i < workstreams.length; i++) {
+        // Select an answer for current workstream - use getAllByText because AnimatePresence may show multiple
+        const doItMyselfButtons = screen.getAllByText('I do it myself');
+        fireEvent.click(doItMyselfButtons[0]);
 
-      // All buttons should be clickable
-      expect(doItMyselfButtons.length).toBe(10);
+        // Navigate to next if not the last
+        if (i < workstreams.length - 1) {
+          const nextButtons = screen.getAllByRole('button', { name: /next/i });
+          // Click the enabled Next button
+          const enabledNextButton = nextButtons.find(btn => !btn.hasAttribute('disabled'));
+          if (enabledNextButton) {
+            fireEvent.click(enabledNextButton);
+          }
+        }
+      }
+
+      // Should be on the last workstream
+      expect(screen.getByText(`Dimension ${workstreams.length} of ${workstreams.length}`)).toBeInTheDocument();
     });
 
     it('user can toggle selections', () => {
       render(<Questionnaire />);
 
-      const doItMyselfButtons = screen.getAllByText('I do it myself');
+      const doItMyself = screen.getByText('I do it myself');
       
       // Select
-      fireEvent.click(doItMyselfButtons[0]);
+      fireEvent.click(doItMyself);
       // Deselect
-      fireEvent.click(doItMyselfButtons[0]);
+      fireEvent.click(doItMyself);
       // Re-select
-      fireEvent.click(doItMyselfButtons[0]);
+      fireEvent.click(doItMyself);
 
-      expect(doItMyselfButtons[0]).toBeInTheDocument();
+      expect(doItMyself).toBeInTheDocument();
     });
   });
 });

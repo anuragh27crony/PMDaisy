@@ -423,4 +423,214 @@ graph TB
 
 ---
 
-*Last Updated: 2026-03-05*
+## Design V2 Changes (2026-03-06)
+
+### Updated Component Architecture
+
+```mermaid
+graph TB
+    subgraph "App Entry"
+        Main[main.tsx]
+        App[App.tsx]
+    end
+    
+    subgraph "Providers"
+        AppProvider[AppProvider]
+        BrowserRouter[BrowserRouter]
+    end
+    
+    subgraph "Layout"
+        AppLayout[AppLayout]
+        Header[Header]
+        BottomNav[Bottom Navigation]
+        Outlet[Route Outlet]
+    end
+    
+    subgraph "Views"
+        AssessView[AssessView]
+        ChartView[ChartView]
+        SettingsView[SettingsView]
+    end
+    
+    subgraph "Components - V2"
+        Questionnaire[Questionnaire<br/>★ Swipeable Carousel]
+        DaisyChart[DaisyChart<br/>★ 800×800 + Title]
+        ProgressBar[Progress Bar]
+        StepIndicator[Step Indicator Dots]
+        EditableTitle[★ Inline Editable Title]
+        ColorPicker[Color Palette Picker]
+        PresetButtons[Preset Buttons]
+    end
+    
+    Main --> App
+    App --> AppProvider
+    AppProvider --> BrowserRouter
+    BrowserRouter --> AppLayout
+    
+    AppLayout --> Header
+    AppLayout --> Outlet
+    AppLayout --> BottomNav
+    
+    Outlet --> AssessView
+    Outlet --> ChartView
+    Outlet --> SettingsView
+    
+    AssessView --> ProgressBar
+    AssessView --> Questionnaire
+    Questionnaire --> StepIndicator
+    
+    AssessView --> EditableTitle
+    ChartView --> EditableTitle
+    ChartView --> DaisyChart
+    
+    SettingsView --> ColorPicker
+    SettingsView --> PresetButtons
+```
+
+### Updated State Management Flow
+
+```mermaid
+graph LR
+    subgraph "AppContext State - V2"
+        Answers[answers: Record<number, number[]>]
+        ColorIndex[activeColorIndex: number]
+        Colors[activeColors: {1,2,3: string}]
+        Progress[progress: number]
+        ChartTitle[★ chartTitle: string]
+    end
+    
+    subgraph "Actions"
+        HandleUpdate[handleUpdate]
+        SetColorIndex[setActiveColorIndex]
+        SetTitle[★ setChartTitle]
+        ApplyPreset[applyPreset]
+        ApplyBalanced[applyBalancedPreset]
+        HandleClear[handleClear]
+    end
+    
+    subgraph "Consumers"
+        Q[Questionnaire]
+        DC[DaisyChart]
+        AV[AssessView]
+        CV[ChartView]
+        SV[SettingsView]
+    end
+    
+    HandleUpdate --> Answers
+    SetColorIndex --> ColorIndex
+    SetColorIndex --> Colors
+    SetTitle --> ChartTitle
+    ApplyPreset --> Answers
+    ApplyBalanced --> Answers
+    HandleClear --> Answers
+    
+    Answers --> Progress
+    Answers --> Q
+    Answers --> DC
+    Colors --> DC
+    Colors --> Q
+    Colors --> AV
+    Progress --> AV
+    ColorIndex --> SV
+    ChartTitle --> DC
+    ChartTitle --> AV
+    ChartTitle --> CV
+```
+
+### V2 Assessment Flow - Carousel Navigation
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant AV as AssessView
+    participant Q as Questionnaire Carousel
+    participant SI as Step Indicator
+    participant Ctx as AppContext
+    participant DC as DaisyChart
+    
+    U->>AV: Opens /assess
+    AV->>Q: Renders carousel (card 1 visible)
+    Q->>SI: Shows step dots (1 active)
+    Q->>Ctx: Reads current answers
+    
+    loop For each workstream
+        U->>Q: Swipes left or clicks Next
+        Q->>Q: AnimatePresence exits old card
+        Q->>Q: AnimatePresence enters new card
+        Q->>SI: Updates active dot
+        
+        U->>Q: Selects answer (multi-select)
+        Q->>Ctx: handleUpdate(workstreamId, levels)
+        Ctx->>Ctx: Updates answers state
+        Ctx->>Ctx: Recalculates progress
+        Ctx-->>AV: Progress updated
+        Ctx-->>DC: Answers updated
+        DC->>DC: Re-renders chart
+    end
+    
+    Note over U,DC: User can click dots to jump
+    U->>SI: Clicks dot 5
+    Q->>Q: Animates to workstream 5
+```
+
+### V2 Title Editing Flow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant CV as ChartView/AssessView
+    participant BTN as EditableTitle Button
+    participant INPUT as Text Input
+    participant Ctx as AppContext
+    participant DC as DaisyChart SVG
+    
+    Note over CV: Title shows as button with edit icon
+    U->>BTN: Clicks "My PM Daisy"
+    BTN->>INPUT: Transforms to input field
+    INPUT->>INPUT: Auto-focuses
+    
+    U->>INPUT: Types "My Role 2024"
+    
+    alt Press Enter
+        U->>INPUT: Presses Enter
+        INPUT->>Ctx: setChartTitle("My Role 2024")
+    else Click Outside
+        U->>CV: Clicks elsewhere
+        INPUT->>Ctx: setChartTitle("My Role 2024")
+    end
+    
+    Ctx->>CV: State updated
+    CV->>BTN: Shows as button again
+    Ctx-->>DC: Title updated
+    DC->>DC: Re-renders with new title
+```
+
+### V2 Chart Export Flow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant CV as ChartView
+    participant Ctx as AppContext
+    participant SVG as DaisyChart SVG
+    participant Canvas as Canvas API
+    participant Browser as Browser
+    
+    U->>CV: Clicks "Save Chart"
+    CV->>Ctx: Gets chartTitle
+    CV->>SVG: Gets SVG element by ID
+    CV->>Canvas: Creates canvas (800×800 × 3 scale)
+    CV->>SVG: Serializes SVG to XML string
+    
+    Note over Canvas: SVG includes embedded title
+    Canvas->>Canvas: Creates blob from SVG
+    Canvas->>Canvas: Creates Image from blob
+    Canvas->>Canvas: Draws image to canvas (white bg)
+    Canvas->>CV: Converts to PNG data URL
+    CV->>Browser: Creates download link
+    Browser->>U: Downloads {chartTitle}.png
+```
+
+---
+
+*Last Updated: 2026-03-06*
