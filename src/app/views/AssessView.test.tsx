@@ -39,14 +39,13 @@ describe('AssessView Component', () => {
     expect(progressBar).toBeInTheDocument();
   });
 
-  it('renders all workstream questions', () => {
+  it('renders current workstream question', () => {
     render(<AssessView />);
     
+    // With the carousel design, only the first workstream is visible initially
     expect(screen.getByText('Customer Research')).toBeInTheDocument();
-    expect(screen.getByText('Product Artifacts')).toBeInTheDocument();
-    expect(screen.getByText('Engineering')).toBeInTheDocument();
-    expect(screen.getByText('User Experience & Design')).toBeInTheDocument();
-    expect(screen.getByText('Data Analysis')).toBeInTheDocument();
+    // The description should also be visible
+    expect(screen.getByText('e.g. running focus groups, interviews, UX studies, surveys, industry reports')).toBeInTheDocument();
   });
 
   it('has a scrollable container structure', () => {

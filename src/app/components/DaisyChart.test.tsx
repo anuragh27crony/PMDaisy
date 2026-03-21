@@ -97,7 +97,7 @@ describe('DaisyChart Component', () => {
     render(<DaisyChart data={{}} colors={defaultColors} />);
     
     const svg = document.querySelector('svg');
-    expect(svg).toHaveAttribute('viewBox', '0 0 600 600');
+    expect(svg).toHaveAttribute('viewBox', '0 0 800 800');
   });
 
   it('renders background segments for all workstreams', () => {
