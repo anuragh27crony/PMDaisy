@@ -45,11 +45,16 @@ export const ChartView: React.FC<ChartViewProps> = ({ idPrefix = 'daisy-chart', 
       
       const imgURI = canvas.toDataURL(`image/png`);
       const link = document.createElement('a');
-      link.download = `${chartTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+       const sanitized = chartTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+       link.download = `${sanitized || 'daisy-chart'}.png`;
       link.href = imgURI;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      console.error('Failed to load SVG for export');
     };
     img.src = url;
   };
